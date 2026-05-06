@@ -1,0 +1,724 @@
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#111;--ink2:#555;--ink3:#999;--ink4:#ccc;
+  --surface:#fff;--surface2:#F7F7F5;--surface3:#EFEFEC;
+  --accent:#1A1A1A;--green:#16A349;--green-bg:#ECFAF2;--green-border:#BBF0D4;
+  --amber:#B45309;--amber-bg:#FFFBEB;--amber-border:#FDE68A;
+  --blue:#1D4ED8;--blue-bg:#EFF6FF;--blue-border:#BFDBFE;
+  --red:#DC2626;--red-bg:#FEF2F2;--red-border:#FECACA;
+  --r:10px;--r2:14px;--r3:20px;
+  --border:rgba(0,0,0,.1)
+}
+body{background:var(--surface2);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);line-height:1.4}
+
+.phone{width:100%;max-width:390px;margin:0 auto;background:var(--surface);min-height:700px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.on{display:flex}
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scroll-body::-webkit-scrollbar{display:none}
+
+/* STATUS BAR */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 4px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0}
+
+/* NAV BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 12px;flex-shrink:0}
+.topbar-title{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.topbar-sub{font-size:13px;color:var(--ink3);margin-top:1px}
+.icon-btn{width:38px;height:38px;border-radius:var(--r);background:var(--surface2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--ink2)}
+
+/* BOTTOM NAV */
+.bnav{display:flex;align-items:center;justify-content:space-around;padding:10px 0 18px;border-top:0.5px solid var(--border);background:var(--surface);flex-shrink:0}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;border-radius:var(--r);transition:.15s}
+.bnav-icon{font-size:20px;color:var(--ink3)}
+.bnav-label{font-size:10px;color:var(--ink3);font-weight:500}
+.bnav-item.active .bnav-icon,.bnav-item.active .bnav-label{color:var(--ink)}
+.bnav-item.active .bnav-label{font-weight:700}
+.bnav-fab{width:48px;height:48px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;cursor:pointer;margin-top:-12px;flex-shrink:0;border:3px solid var(--surface)}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--r2);border:0.5px solid var(--border);overflow:hidden}
+.card+.card{margin-top:10px}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600}
+.tag-green{background:var(--green-bg);color:var(--green);border:0.5px solid var(--green-border)}
+.tag-amber{background:var(--amber-bg);color:var(--amber);border:0.5px solid var(--amber-border)}
+.tag-blue{background:var(--blue-bg);color:var(--blue);border:0.5px solid var(--blue-border)}
+.tag-gray{background:var(--surface2);color:var(--ink2);border:0.5px solid var(--border)}
+.tag-red{background:var(--red-bg);color:var(--red);border:0.5px solid var(--red-border)}
+
+/* SECTION */
+.sec-label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.6px;text-transform:uppercase;padding:0 20px;margin:16px 0 8px}
+
+/* PILLS ROW */
+.pills{display:flex;gap:8px;padding:0 20px;overflow-x:auto;scrollbar-width:none;margin-bottom:4px}
+.pills::-webkit-scrollbar{display:none}
+.pill{white-space:nowrap;padding:7px 16px;border-radius:50px;font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:var(--surface);color:var(--ink2);flex-shrink:0;transition:.15s}
+.pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* JOB LIST ITEM */
+.job-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;cursor:pointer;border-bottom:0.5px solid var(--border);transition:.1s}
+.job-item:last-child{border-bottom:none}
+.job-item:active{background:var(--surface2)}
+.job-icon{width:44px;height:44px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:0.5px solid var(--border)}
+.job-info{flex:1;min-width:0}
+.job-title{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-meta{font-size:12px;color:var(--ink3);margin-top:2px}
+.job-right{text-align:right;flex-shrink:0}
+.job-pay{font-size:14px;font-weight:700;color:var(--ink)}
+.job-dist{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* HERO CARD (swipe) */
+.hero-card{margin:0 16px;background:var(--surface);border-radius:var(--r3);border:0.5px solid var(--border);overflow:hidden;position:relative}
+.hero-card-body{padding:20px}
+.hero-emoji{font-size:40px;margin-bottom:14px;display:block}
+.hero-title{font-size:22px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
+.hero-company{font-size:14px;color:var(--ink2);margin-bottom:16px}
+.hero-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.hero-pay-box{background:var(--surface2);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.hero-pay-label{font-size:11px;color:var(--ink3);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+.hero-pay-val{font-size:20px;font-weight:700}
+.hero-swipe-row{display:flex;gap:12px;padding:16px 20px}
+.swipe-no{flex:1;padding:14px;border-radius:var(--r2);background:var(--red-bg);border:0.5px solid var(--red-border);font-size:15px;font-weight:600;color:var(--red);cursor:pointer;text-align:center;transition:.15s}
+.swipe-no:active{transform:scale(.97)}
+.swipe-yes{flex:1;padding:14px;border-radius:var(--r2);background:var(--ink);border:0.5px solid var(--ink);font-size:15px;font-weight:600;color:#fff;cursor:pointer;text-align:center;transition:.15s}
+.swipe-yes:active{transform:scale(.97)}
+.swipe-maybe{width:48px;height:48px;border-radius:50%;background:var(--amber-bg);border:0.5px solid var(--amber-border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.card-stack-hint{display:flex;justify-content:center;gap:6px;padding:10px 0 4px}
+.cs-dot{width:6px;height:6px;border-radius:50%;background:var(--ink4)}
+.cs-dot.a{background:var(--ink);width:18px;border-radius:3px}
+
+/* MATCH BANNER */
+.match-banner{margin:16px;background:var(--green-bg);border:0.5px solid var(--green-border);border-radius:var(--r2);padding:16px 18px;display:none}
+.match-banner.show{display:block}
+.match-banner-title{font-size:16px;font-weight:700;color:var(--green);margin-bottom:4px}
+.match-banner-sub{font-size:13px;color:#166534}
+
+/* CHAT */
+.chat-list-item{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:0.5px solid var(--border);cursor:pointer;transition:.1s}
+.chat-list-item:active{background:var(--surface2)}
+.chat-avatar{width:44px;height:44px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink2);flex-shrink:0;border:0.5px solid var(--border)}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-size:14px;font-weight:600}
+.chat-preview{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-right{text-align:right;flex-shrink:0}
+.chat-time{font-size:11px;color:var(--ink3)}
+.chat-unread{width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:4px;margin-left:auto}
+
+/* CHAT DETAIL */
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.msgs::-webkit-scrollbar{display:none}
+.bubble-row{display:flex;gap:8px;align-items:flex-end}
+.bubble-row.me{flex-direction:row-reverse}
+.bubble{max-width:72%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5}
+.bubble.them{background:var(--surface2);border-radius:4px 16px 16px 16px;color:var(--ink)}
+.bubble.me{background:var(--ink);border-radius:16px 4px 16px 16px;color:#fff}
+.bubble-time{font-size:10px;color:var(--ink3)}
+.offer-bubble{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r2);padding:14px;max-width:240px}
+.offer-title-b{font-size:13px;font-weight:600;margin-bottom:8px}
+.offer-detail{font-size:12px;color:var(--ink2);margin-bottom:12px;line-height:1.6}
+.offer-btns{display:flex;gap:8px}
+.ob-yes{flex:1;padding:8px;border-radius:var(--r);background:var(--green-bg);border:0.5px solid var(--green-border);color:var(--green);font-size:13px;font-weight:600;cursor:pointer;text-align:center}
+.ob-no{flex:1;padding:8px;border-radius:var(--r);background:var(--surface2);border:0.5px solid var(--border);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;text-align:center}
+.chat-input-row{display:flex;align-items:center;gap:8px;padding:10px 14px 20px;border-top:0.5px solid var(--border);flex-shrink:0}
+.chat-input{flex:1;background:var(--surface2);border:0.5px solid var(--border);border-radius:50px;padding:10px 16px;font-size:14px;color:var(--ink);outline:none;font-family:inherit}
+.chat-input::placeholder{color:var(--ink3)}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0;border:none;color:#fff}
+
+/* WALLET */
+.wallet-band{background:var(--ink);margin:0 16px;border-radius:var(--r2);padding:20px;color:#fff}
+.wb-label{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.wb-amount{font-size:32px;font-weight:700;letter-spacing:-1px}
+.wb-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+.wb-col{text-align:center}
+.wb-col-val{font-size:16px;font-weight:700}
+.wb-col-label{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-top:16px}
+.action-tile{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r2);padding:16px;cursor:pointer;transition:.15s}
+.action-tile:active{background:var(--surface2)}
+.action-icon{font-size:24px;margin-bottom:8px}
+.action-label{font-size:13px;font-weight:600}
+.action-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.txn-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:0.5px solid var(--border)}
+.txn-icon{width:36px;height:36px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.txn-info{flex:1}
+.txn-name{font-size:14px;font-weight:500}
+.txn-date{font-size:11px;color:var(--ink3);margin-top:1px}
+.txn-amt{font-size:14px;font-weight:700}
+
+/* SEARCH */
+.search-bar-wrap{padding:8px 16px;flex-shrink:0}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r2);padding:11px 14px}
+.search-bar input{background:none;border:none;outline:none;font-size:14px;color:var(--ink);flex:1;font-family:inherit}
+.search-bar input::placeholder{color:var(--ink3)}
+
+/* MAP MOCK */
+.map-mock{margin:8px 16px;border-radius:var(--r2);border:0.5px solid var(--border);height:160px;overflow:hidden;position:relative;background:var(--surface2)}
+.map-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:32px 32px}
+.map-road-h{position:absolute;background:rgba(0,0,0,.08);height:4px}
+.map-road-v{position:absolute;background:rgba(0,0,0,.08);width:4px}
+.map-dot{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px}
+.map-bubble{background:var(--ink);color:#fff;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap}
+.map-bubble.g{background:var(--green)}
+.map-tail{width:2px;height:6px}
+.you-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#1D4ED8;border:3px solid #fff}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin:12px 0}
+.stat-box{background:var(--surface2);border-radius:var(--r);padding:14px}
+.stat-val{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.stat-label{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:500}
+
+/* SPLASH */
+#splash{background:#fff;align-items:center;justify-content:center;min-height:700px;display:flex;flex-direction:column;gap:12px;flex:1}
+.logo-sq{width:72px;height:72px;background:var(--ink);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff}
+.logo-name{font-size:28px;font-weight:800;letter-spacing:-1px}
+.logo-name span{color:var(--ink3);font-weight:400}
+.logo-tag{font-size:13px;color:var(--ink3)}
+.splash-bar{width:120px;height:3px;background:var(--surface3);border-radius:3px;margin-top:32px;overflow:hidden}
+.splash-fill{height:100%;background:var(--ink);border-radius:3px;width:0;transition:width 2s linear}
+</style>
+
+<div class="phone">
+
+<div id="splash" class="screen on">
+  <div class="logo-sq">⚡</div>
+  <div>
+    <div class="logo-name">Quick<span>Gig</span></div>
+    <div class="logo-tag" style="text-align:center">Part-time · Driving · Delivery · More</div>
+  </div>
+  <div class="splash-bar"><div class="splash-fill" id="sbar"></div></div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Good morning, Arun 👋</div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:2px">📍 Kottayam, Kerala</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="icon-btn" onclick="go('alerts')">🔔</div>
+      <div class="icon-btn" onclick="go('profile')" style="background:var(--ink);color:#fff;border-color:var(--ink);font-size:14px;font-weight:700">AK</div>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div style="padding:0 16px;margin-bottom:14px">
+      <div style="background:var(--green-bg);border:0.5px solid var(--green-border);border-radius:var(--r2);padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:2px">THIS WEEK</div>
+          <div style="font-size:22px;font-weight:700;color:#14532D">₹3,840 earned</div>
+          <div style="font-size:12px;color:#166534;margin-top:2px">6 gigs completed ✓</div>
+        </div>
+        <div style="font-size:36px">💰</div>
+      </div>
+    </div>
+    <div class="sec-label">Quick apply</div>
+    <div class="pills" id="homeCats">
+      <div class="pill active" onclick="filterCat(this,'all')">All</div>
+      <div class="pill" onclick="filterCat(this,'drive')">🚗 Driving</div>
+      <div class="pill" onclick="filterCat(this,'deliver')">📦 Delivery</div>
+      <div class="pill" onclick="filterCat(this,'food')">🍕 Food</div>
+      <div class="pill" onclick="filterCat(this,'clean')">🧹 Cleaning</div>
+      <div class="pill" onclick="filterCat(this,'tech')">💻 Tech</div>
+    </div>
+    <div id="jobList">
+      <div class="job-item" data-cat="drive" onclick="go('swipe')">
+        <div class="job-icon" style="background:#FEF3C7">🚗</div>
+        <div class="job-info">
+          <div class="job-title">Cab Driver – Evening</div>
+          <div class="job-meta">Ola · Mon–Fri · 4PM–10PM</div>
+          <div style="margin-top:5px;display:flex;gap:5px">
+            <span class="tag tag-green">Active</span>
+            <span class="tag tag-gray">4.8★</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-pay">₹800/day</div>
+          <div class="job-dist">1.2 km</div>
+        </div>
+      </div>
+      <div class="job-item" data-cat="deliver" onclick="go('swipe')">
+        <div class="job-icon" style="background:#EDE9FE">📦</div>
+        <div class="job-info">
+          <div class="job-title">Delivery Partner</div>
+          <div class="job-meta">Swiggy · Flexible hours</div>
+          <div style="margin-top:5px;display:flex;gap:5px">
+            <span class="tag tag-amber">2 spots left</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-pay">₹600/day</div>
+          <div class="job-dist">0.8 km</div>
+        </div>
+      </div>
+      <div class="job-item" data-cat="food" onclick="go('swipe')">
+        <div class="job-icon" style="background:#FEE2E2">🍕</div>
+        <div class="job-info">
+          <div class="job-title">Kitchen Helper</div>
+          <div class="job-meta">Hotel Royal · Weekends</div>
+          <div style="margin-top:5px;display:flex;gap:5px">
+            <span class="tag tag-blue">New</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-pay">₹500/day</div>
+          <div class="job-dist">2.4 km</div>
+        </div>
+      </div>
+      <div class="job-item" data-cat="clean" onclick="go('swipe')">
+        <div class="job-icon" style="background:#ECFDF5">🧹</div>
+        <div class="job-info">
+          <div class="job-title">House Cleaning</div>
+          <div class="job-meta">UrbanClap · On-demand</div>
+          <div style="margin-top:5px;display:flex;gap:5px">
+            <span class="tag tag-green">Open now</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-pay">₹450/day</div>
+          <div class="job-dist">3.1 km</div>
+        </div>
+      </div>
+      <div class="job-item" data-cat="tech" onclick="go('swipe')">
+        <div class="job-icon" style="background:#EFF6FF">💻</div>
+        <div class="job-info">
+          <div class="job-title">Data Entry – WFH</div>
+          <div class="job-meta">StartupX · 2 hrs/day</div>
+          <div style="margin-top:5px;display:flex;gap:5px">
+            <span class="tag tag-blue">Remote</span>
+          </div>
+        </div>
+        <div class="job-right">
+          <div class="job-pay">₹300/day</div>
+          <div class="job-dist">Remote</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+  <div class="bnav">
+    <div class="bnav-item active" onclick="go('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></div>
+    <div class="bnav-item" onclick="go('search')"><div class="bnav-icon">🔍</div><div class="bnav-label">Search</div></div>
+    <div class="bnav-fab" onclick="go('swipe')">⚡</div>
+    <div class="bnav-item" onclick="go('chat')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div></div>
+    <div class="bnav-item" onclick="go('wallet')"><div class="bnav-icon">💳</div><div class="bnav-label">Wallet</div></div>
+  </div>
+</div>
+
+<!-- SWIPE / DISCOVER -->
+<div id="swipe" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div class="icon-btn" onclick="go('home')">←</div>
+    <div>
+      <div class="topbar-title" style="text-align:center">Quick Match</div>
+      <div style="font-size:12px;color:var(--ink3);text-align:center">Swipe to accept or skip</div>
+    </div>
+    <div class="icon-btn">⋮</div>
+  </div>
+  <div class="scroll-body" style="padding-bottom:16px">
+    <div id="matchBanner" class="match-banner">
+      <div class="match-banner-title">✓ Applied! You're in the queue</div>
+      <div class="match-banner-sub">Sagar Cabs will contact you within 2 hrs</div>
+    </div>
+    <div id="cardDeck">
+      <div class="card-stack-hint"><div class="cs-dot a"></div><div class="cs-dot"></div><div class="cs-dot"></div></div>
+      <div class="hero-card">
+        <div class="hero-card-body">
+          <span class="hero-emoji">🚗</span>
+          <div class="hero-title">Cab Driver – Night Shift</div>
+          <div class="hero-company">Sagar Cabs · Kottayam</div>
+          <div class="hero-row">
+            <span class="tag tag-green">Open Now</span>
+            <span class="tag tag-gray">10PM – 6AM</span>
+            <span class="tag tag-blue">Bike / Car</span>
+          </div>
+          <div class="hero-pay-box">
+            <div>
+              <div class="hero-pay-label">Daily Pay</div>
+              <div class="hero-pay-val">₹950</div>
+            </div>
+            <div style="text-align:right">
+              <div class="hero-pay-label">Distance</div>
+              <div style="font-size:18px;font-weight:700">1.4 km</div>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:12px">Night shift cab service around Kottayam city. Own vehicle preferred. Fuel allowance included. Weekly payout guaranteed.</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink2);border:0.5px solid var(--border)">SC</div>
+            <div>
+              <div style="font-size:13px;font-weight:600">Sagar Cabs</div>
+              <div style="font-size:11px;color:var(--ink3)">4.7★ · 340 hires · Trusted</div>
+            </div>
+            <div style="margin-left:auto"><span class="tag tag-green">Verified</span></div>
+          </div>
+        </div>
+        <div class="hero-swipe-row">
+          <div class="swipe-no" onclick="doSkip()">✕ Skip</div>
+          <div class="swipe-maybe">🔖</div>
+          <div class="swipe-yes" onclick="doApply()">✓ Apply</div>
+        </div>
+      </div>
+      <div style="margin:14px 16px 0">
+        <div style="background:var(--surface2);border-radius:var(--r2);padding:14px 16px;border:0.5px solid var(--border)">
+          <div style="font-size:12px;color:var(--ink3);font-weight:500">Up next — 📦 Delivery Partner · ₹600/day</div>
+        </div>
+      </div>
+    </div>
+    <div id="noMore" style="display:none;padding:40px 20px;text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">🎯</div>
+      <div style="font-size:17px;font-weight:600;margin-bottom:6px">You've seen all jobs!</div>
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:20px">New gigs appear every few hours.</div>
+      <div onclick="resetCards()" style="display:inline-block;padding:12px 24px;background:var(--ink);color:#fff;border-radius:50px;font-size:14px;font-weight:600;cursor:pointer">Reload jobs</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bnav-item" onclick="go('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></div>
+    <div class="bnav-item" onclick="go('search')"><div class="bnav-icon">🔍</div><div class="bnav-label">Search</div></div>
+    <div class="bnav-fab active" style="background:var(--ink);border-color:var(--surface2)">⚡</div>
+    <div class="bnav-item" onclick="go('chat')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div></div>
+    <div class="bnav-item" onclick="go('wallet')"><div class="bnav-icon">💳</div><div class="bnav-label">Wallet</div></div>
+  </div>
+</div>
+
+<!-- SEARCH / MAP -->
+<div id="search" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div class="icon-btn" onclick="go('home')">←</div>
+    <div><div class="topbar-title">Find Nearby Jobs</div></div>
+    <div class="icon-btn">⊞</div>
+  </div>
+  <div class="search-bar-wrap">
+    <div class="search-bar">
+      <span style="font-size:16px;color:var(--ink3)">🔍</span>
+      <input placeholder="Search gigs, skills, areas…">
+    </div>
+  </div>
+  <div class="pills" style="margin-bottom:10px">
+    <div class="pill active">All</div>
+    <div class="pill">🚗 Driving</div>
+    <div class="pill">📦 Delivery</div>
+    <div class="pill">🍕 Food</div>
+    <div class="pill">🧹 Cleaning</div>
+  </div>
+  <div class="map-mock">
+    <div class="map-bg"></div>
+    <div class="map-road-h" style="top:42%;left:0;right:0"></div>
+    <div class="map-road-h" style="top:68%;left:0;right:0;opacity:.5"></div>
+    <div class="map-road-v" style="left:38%;top:0;bottom:0"></div>
+    <div class="map-road-v" style="left:72%;top:0;bottom:0;opacity:.5"></div>
+    <div class="map-dot" style="top:18%;left:28%">
+      <div class="map-bubble">🚗 ₹800</div>
+      <div class="map-tail" style="background:var(--ink)"></div>
+    </div>
+    <div class="map-dot" style="top:48%;left:55%">
+      <div class="map-bubble g">📦 3 jobs</div>
+      <div class="map-tail" style="background:var(--green)"></div>
+    </div>
+    <div class="map-dot" style="top:28%;left:65%">
+      <div class="map-bubble">🍕 ₹500</div>
+      <div class="map-tail" style="background:var(--ink)"></div>
+    </div>
+    <div class="you-dot" style="bottom:24%;right:28%"></div>
+    <div style="position:absolute;bottom:10px;right:10px;display:flex;flex-direction:column;gap:4px">
+      <div style="width:28px;height:28px;border-radius:7px;background:var(--surface);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;font-weight:700">+</div>
+      <div style="width:28px;height:28px;border-radius:7px;background:var(--surface);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;font-weight:700">−</div>
+    </div>
+  </div>
+  <div class="scroll-body">
+    <div style="padding:6px 16px 8px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:13px;font-weight:600">11 jobs within 5 km</div>
+      <div style="font-size:12px;color:var(--blue);font-weight:500;cursor:pointer">Sort ↕</div>
+    </div>
+    <div class="job-item" onclick="go('swipe')">
+      <div class="job-icon" style="background:#FEF3C7">🚗</div>
+      <div class="job-info">
+        <div class="job-title">Cab Driver – Evening</div>
+        <div class="job-meta">Ola · Mon–Fri · Kottayam</div>
+        <div style="margin-top:4px"><span class="tag tag-green">Open</span></div>
+      </div>
+      <div class="job-right"><div class="job-pay">₹800/day</div><div class="job-dist">1.2 km</div></div>
+    </div>
+    <div class="job-item" onclick="go('swipe')">
+      <div class="job-icon" style="background:#EDE9FE">📦</div>
+      <div class="job-info">
+        <div class="job-title">Delivery Partner</div>
+        <div class="job-meta">Swiggy · Flexible · KTM</div>
+        <div style="margin-top:4px"><span class="tag tag-amber">2 left</span></div>
+      </div>
+      <div class="job-right"><div class="job-pay">₹600/day</div><div class="job-dist">0.8 km</div></div>
+    </div>
+    <div class="job-item" onclick="go('swipe')">
+      <div class="job-icon" style="background:#ECFDF5">🧹</div>
+      <div class="job-info">
+        <div class="job-title">House Cleaning</div>
+        <div class="job-meta">UrbanClap · Weekends</div>
+        <div style="margin-top:4px"><span class="tag tag-blue">New</span></div>
+      </div>
+      <div class="job-right"><div class="job-pay">₹450/day</div><div class="job-dist">3.1 km</div></div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+  <div class="bnav">
+    <div class="bnav-item" onclick="go('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></div>
+    <div class="bnav-item active" onclick="go('search')"><div class="bnav-icon">🔍</div><div class="bnav-label">Search</div></div>
+    <div class="bnav-fab" onclick="go('swipe')">⚡</div>
+    <div class="bnav-item" onclick="go('chat')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div></div>
+    <div class="bnav-item" onclick="go('wallet')"><div class="bnav-icon">💳</div><div class="bnav-label">Wallet</div></div>
+  </div>
+</div>
+
+<!-- CHAT LIST -->
+<div id="chat" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div><div class="topbar-title">Messages</div></div>
+    <div class="icon-btn">✏️</div>
+  </div>
+  <div class="scroll-body">
+    <div class="chat-list-item" onclick="go('chatdetail')">
+      <div class="chat-avatar" style="background:#FEF3C7;color:#92400E">SC</div>
+      <div class="chat-info">
+        <div class="chat-name">Sagar Cabs</div>
+        <div class="chat-preview">We have a night shift opening for you — ₹950/day. Interested?</div>
+      </div>
+      <div class="chat-right">
+        <div class="chat-time">10:42</div>
+        <div class="chat-unread">2</div>
+      </div>
+    </div>
+    <div class="chat-list-item" onclick="go('chatdetail')">
+      <div class="chat-avatar" style="background:#EDE9FE;color:#5B21B6">SW</div>
+      <div class="chat-info">
+        <div class="chat-name">Swiggy Delivery</div>
+        <div class="chat-preview">Your application was approved ✓</div>
+      </div>
+      <div class="chat-right">
+        <div class="chat-time">Yesterday</div>
+      </div>
+    </div>
+    <div class="chat-list-item" onclick="go('chatdetail')">
+      <div class="chat-avatar" style="background:#ECFDF5;color:#166534">UC</div>
+      <div class="chat-info">
+        <div class="chat-name">UrbanClap</div>
+        <div class="chat-preview">Your weekend slot is confirmed</div>
+      </div>
+      <div class="chat-right">
+        <div class="chat-time">Mon</div>
+      </div>
+    </div>
+    <div style="padding:20px;text-align:center;color:var(--ink3);font-size:13px">No more messages</div>
+  </div>
+  <div class="bnav">
+    <div class="bnav-item" onclick="go('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></div>
+    <div class="bnav-item" onclick="go('search')"><div class="bnav-icon">🔍</div><div class="bnav-label">Search</div></div>
+    <div class="bnav-fab" onclick="go('swipe')">⚡</div>
+    <div class="bnav-item active" onclick="go('chat')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div></div>
+    <div class="bnav-item" onclick="go('wallet')"><div class="bnav-icon">💳</div><div class="bnav-label">Wallet</div></div>
+  </div>
+</div>
+
+<!-- CHAT DETAIL -->
+<div id="chatdetail" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div class="icon-btn" onclick="go('chat')">←</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="chat-avatar" style="width:34px;height:34px;font-size:13px;background:#FEF3C7;color:#92400E">SC</div>
+      <div>
+        <div style="font-size:15px;font-weight:600">Sagar Cabs</div>
+        <div style="font-size:11px;color:var(--green)">● Online</div>
+      </div>
+    </div>
+    <div class="icon-btn">📞</div>
+  </div>
+  <div class="msgs">
+    <div style="text-align:center;margin:4px 0"><span style="font-size:11px;color:var(--ink3);background:var(--surface2);padding:3px 10px;border-radius:50px;border:0.5px solid var(--border)">Today</span></div>
+    <div class="bubble-row">
+      <div>
+        <div class="bubble them">Hi Arun! We saw your profile on QuickGig. Are you available for night shift driving?</div>
+        <div class="bubble-time">10:38 AM</div>
+      </div>
+    </div>
+    <div class="bubble-row me">
+      <div>
+        <div class="bubble me">Yes, I'm interested! What are the timings?</div>
+        <div class="bubble-time">10:40 AM</div>
+      </div>
+    </div>
+    <div class="bubble-row">
+      <div>
+        <div class="bubble them">10PM to 6AM, Monday to Saturday. Here's the official offer:</div>
+        <div style="margin-top:8px">
+          <div class="offer-bubble">
+            <div class="offer-title-b">🚗 Night Shift Driver Offer</div>
+            <div class="offer-detail">💰 ₹950/day guaranteed<br>🕙 10PM – 6AM · Mon–Sat<br>⛽ Fuel allowance included<br>📅 Start: This week</div>
+            <div class="offer-btns">
+              <div class="ob-yes" onclick="acceptOffer()">✓ Accept</div>
+              <div class="ob-no">✕ Decline</div>
+            </div>
+          </div>
+        </div>
+        <div class="bubble-time">10:42 AM</div>
+      </div>
+    </div>
+    <div id="acceptedMsg" style="display:none">
+      <div class="bubble-row me">
+        <div>
+          <div class="bubble me">I accept the offer! Looking forward to it.</div>
+          <div class="bubble-time">Now ✓✓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <div style="font-size:18px;color:var(--ink3);cursor:pointer">📎</div>
+    <input class="chat-input" placeholder="Type a message…">
+    <div class="send-btn">➤</div>
+  </div>
+</div>
+
+<!-- WALLET -->
+<div id="wallet" class="screen">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+  <div class="topbar">
+    <div><div class="topbar-title">Wallet</div></div>
+    <div class="icon-btn">⋮</div>
+  </div>
+  <div class="scroll-body">
+    <div style="padding:0 16px">
+      <div class="wallet-band">
+        <div class="wb-label">Available Balance</div>
+        <div class="wb-amount">₹12,450</div>
+        <div class="wb-row">
+          <div class="wb-col"><div class="wb-col-val">₹84,000</div><div class="wb-col-label">Total earned</div></div>
+          <div style="width:0.5px;background:rgba(255,255,255,.15)"></div>
+          <div class="wb-col"><div class="wb-col-val">6 gigs</div><div class="wb-col-label">This week</div></div>
+          <div style="width:0.5px;background:rgba(255,255,255,.15)"></div>
+          <div class="wb-col"><div class="wb-col-val">4.9★</div><div class="wb-col-label">Rating</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="action-grid">
+      <div class="action-tile">
+        <div class="action-icon">⬆️</div>
+        <div class="action-label">Withdraw</div>
+        <div class="action-sub">To bank / UPI</div>
+      </div>
+      <div class="action-tile">
+        <div class="action-icon">📜</div>
+        <div class="action-label">Pay for gig</div>
+        <div class="action-sub">Service fee</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--green)">₹3,840</div>
+        <div class="stat-label">This week</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--blue)">₹18,200</div>
+        <div class="stat-label">This month</div>
+      </div>
+    </div>
+    <div class="sec-label">Recent transactions</div>
+    <div class="txn-item">
+      <div class="txn-icon" style="background:var(--green-bg)">🚗</div>
+      <div class="txn-info">
+        <div class="txn-name">Sagar Cabs – 3 days</div>
+        <div class="txn-date">Today · Completed</div>
+      </div>
+      <div class="txn-amt" style="color:var(--green)">+₹2,850</div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-icon" style="background:var(--amber-bg)">📦</div>
+      <div class="txn-info">
+        <div class="txn-name">Swiggy Delivery – 2 days</div>
+        <div class="txn-date">Yesterday · Completed</div>
+      </div>
+      <div class="txn-amt" style="color:var(--green)">+₹1,200</div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-icon" style="background:var(--red-bg)">⬆️</div>
+      <div class="txn-info">
+        <div class="txn-name">Withdrawal to SBI</div>
+        <div class="txn-date">Jan 15 · Processed</div>
+      </div>
+      <div class="txn-amt" style="color:var(--red)">−₹5,000</div>
+    </div>
+    <div class="txn-item">
+      <div class="txn-icon" style="background:var(--green-bg)">🧹</div>
+      <div class="txn-info">
+        <div class="txn-name">UrbanClap – Weekend</div>
+        <div class="txn-date">Jan 14 · Completed</div>
+      </div>
+      <div class="txn-amt" style="color:var(--green)">+₹900</div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <div class="bnav-item" onclick="go('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></div>
+    <div class="bnav-item" onclick="go('search')"><div class="bnav-icon">🔍</div><div class="bnav-label">Search</div></div>
+    <div class="bnav-fab" onclick="go('swipe')">⚡</div>
+    <div class="bnav-item" onclick="go('chat')"><div class="bnav-icon">💬</div><div class="bnav-label">Chat</div></div>
+    <div class="bnav-item active" onclick="go('wallet')"><div class="bnav-icon">💳</div><div class="bnav-label">Wallet</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var cards=0;
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  var el=document.getElementById(id);
+  if(el) el.classList.add('on');
+}
+function filterCat(el,cat){
+  document.querySelectorAll('#homeCats .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#jobList .job-item').forEach(item=>{
+    item.style.display=(cat==='all'||item.dataset.cat===cat)?'flex':'none';
+  });
+}
+function doApply(){
+  document.getElementById('matchBanner').classList.add('show');
+  document.getElementById('cardDeck').style.opacity='.4';
+  setTimeout(function(){
+    document.getElementById('cardDeck').style.opacity='1';
+    document.getElementById('matchBanner').classList.remove('show');
+    document.getElementById('cardDeck').style.display='none';
+    document.getElementById('noMore').style.display='block';
+  },1800);
+}
+function doSkip(){
+  var d=document.getElementById('cardDeck');
+  d.style.transition='transform .3s ease,opacity .3s';
+  d.style.transform='translateX(-30px)';
+  d.style.opacity='0';
+  setTimeout(function(){
+    d.style.transition='';d.style.transform='';d.style.opacity='1';
+    d.style.display='none';
+    document.getElementById('noMore').style.display='block';
+  },350);
+}
+function resetCards(){
+  document.getElementById('noMore').style.display='none';
+  document.getElementById('cardDeck').style.display='block';
+  document.getElementById('matchBanner').classList.remove('show');
+}
+function acceptOffer(){
+  document.getElementById('acceptedMsg').style.display='block';
+}
+setTimeout(function(){
+  var b=document.getElementById('sbar');
+  if(b) b.style.width='100%';
+},50);
+setTimeout(function(){ go('home'); },2400);
+</script>
